@@ -2,6 +2,32 @@
 
 The key architecture and governance decisions of the lab, newest first. Each was taken before building the part it concerns and recorded with its reasoning. The full decision log is kept in the private working repository.
 
+## D14 · The agent creates customers only with approval by button (30 Nov 2026)
+
+**Decision.** From an enquiry by a new customer, the agent creates a sales opportunity with a qualification note and the next task for sales, without asking. Creating the customer itself is a separate tool that requires approval by button, blocks duplicates and moves the opportunity to "qualified". In the scheduled inbox, the skill forbids that tool. Enquiries from unknown senders may trigger an opportunity, because a new customer is never on the list of known senders.
+
+**Why.** Typing the address into the ERP is the dull part of the work, deciding to take on a customer is not. The button keeps that decision with a person and shows the actual data of the call.
+
+**Trade-off.** A forged enquiry can create an opportunity in the CRM. The damage stays small: no customer, no quote, nothing leaves the company.
+
+## D13 · Egress allowlist for the agent (27 Nov 2026)
+
+**Decision.** The agent's service user reaches the internet only through a proxy with a short list of allowed destinations, enforced by a firewall rule for that user. New destinations are added together with the feature that needs them, with a reason.
+
+**Why.** Since invited guests can talk to the agent, a fixed mandate per channel is only a soft boundary. Proxy and firewall together prevent data from leaving, even after a successful prompt injection. A proxy instead of fixed IP addresses, because the addresses of the large providers change.
+
+## D12 · Web chat reachable from outside, for invited guests only (25 Nov 2026)
+
+**Decision.** A web chat for demos, reached through a Cloudflare Tunnel (no open port), behind Cloudflare Access with a list of allowed email addresses and a one-time code. The relay checks the Access token itself, guests see only their own conversations, get a narrow tool set and are rate-limited. Writing to the ERP still goes only through the MCP server.
+
+**Why.** Job and customer conversations need a demo with the real agent, without sharing a screen. Access keeps strangers out, the relay's own check holds even if Access is misconfigured.
+
+## D11 · CRM: the agent prepares, people decide (23 Nov 2026)
+
+**Decision.** The CRM runs in the same ERP (Odoo Community). The agent reads the pipeline, reports on it and prepares new opportunities. Stage changes, won and lost stay with the sales people. The agent appears in the ERP under its own name, and tasks flow both ways as activities. Pipeline figures come from a script, the model only comments.
+
+**Why.** A realistic sales process in which everyone can see in the ERP who did what. The agent's visibility is also transparency for governance. Computing figures in a script made the report correct, cheaper and faster than letting the model count.
+
 ## D10 · Publishing by allowlist, not blocklist (13 Nov 2026)
 
 **Decision.** Only files listed in a packing list leave the private working repository. A script copies them, neutralises paths and host names, and stops on secrets (gitleaks), forbidden words or oversized files. Nothing is ever edited directly in the public repository.

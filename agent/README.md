@@ -21,7 +21,9 @@ Configuration templates for the agent "Manni" on [Hermes Agent](https://hermes-a
 | `offerte-erstellen` | Read a customer request, find customer and items, create a draft quote via the tool server |
 | `gmail-lesen` | Read the mailbox, read-only (OAuth scope `gmail.readonly`) |
 | `mail-einordnen` | Classify every new email (category, confidence, sensitive yes or no) and log it |
-| `posteingang-bearbeiten` | Act on logged emails: quote requests from known senders become draft quotes, everything else a summary with a proposal |
+| `posteingang-bearbeiten` | Act on logged emails: quote requests from known senders become draft quotes, enquiries from new customers become CRM opportunities, everything else a summary with a proposal |
+| `pipeline-bericht` | Weekly pipeline report: a script computes stages, owners, win rates and fixed rules (stalled deals, overdue closing dates, duplicates, concentration risk), the model comments with actions |
+| `neukunde-akquise` | New customer acquisition: duplicate check, opportunity with assignment by fixed rule, qualification note (incl. public procurement thresholds for municipalities), next activity, reply draft. On request in the chat: customer with approval by button, then the quote |
 
 The KPI skill `kennzahlen-abrufen` lives with the [KPI library](../kennzahlen/). A general read-only ERP skill was written by the agent itself and is not part of this extract.
 

@@ -39,7 +39,7 @@ pruefe() {
 echo "== 1. Prüfregeln verkaufschance_anlegen (dürfen nichts anlegen)"
 pruefe "Titel leer" \
     "ABGELEHNT: Der Titel.*leer" \
-    verkaufschance_anlegen '{"titel": "   ", "firma": "Gemeinde Hügelfingen"}'
+    verkaufschance_anlegen '{"titel": "   ", "firma": "Gemeinde Prüflingen"}'
 
 pruefe "Weder Firma noch E-Mail" \
     "ABGELEHNT: Mindestens Firma.*oder E-Mail" \
@@ -70,12 +70,12 @@ pruefe "Unbekannte Quelle" \
     verkaufschance_anlegen "{\"titel\": \"$ref Quelle\", \"firma\": \"Test\", \"quelle\": \"Brieftaube\"}"
 
 echo "== 2. Erfolgsfälle verkaufschance_anlegen (Neukunde + Warnungen)"
-antw_neu=$(aufruf verkaufschance_anlegen "{\"titel\": \"$ref Gemeinde Hügelfingen: Velounterstand Bahnhof\", \"firma\": \"Gemeinde Hügelfingen\", \"kontaktperson\": \"Lukas Frei\", \"funktion\": \"Bauverwalter\", \"email\": \"info@huegelfingen.example\", \"strasse\": \"Dorfstrasse 1\", \"plz\": \"8999\", \"ort\": \"Hügelfingen\", \"geschaetzter_wert\": 18500, \"merkmale\": [\"Gemeinde\"], \"quelle\": \"E-Mail\", \"frist\": \"2027-02-28\", \"beschreibung\": \"Velounterstand 10 Plätze mit Glasdach beim Bahnhof.\"}")
+antw_neu=$(aufruf verkaufschance_anlegen "{\"titel\": \"$ref Gemeinde Prüflingen: Velounterstand Bahnhof\", \"firma\": \"Gemeinde Prüflingen\", \"kontaktperson\": \"Pia Prüfer\", \"funktion\": \"Bauverwalter\", \"email\": \"info@prueflingen.example\", \"strasse\": \"Dorfstrasse 1\", \"plz\": \"8998\", \"ort\": \"Prüflingen\", \"geschaetzter_wert\": 18500, \"merkmale\": [\"Gemeinde\"], \"quelle\": \"E-Mail\", \"frist\": \"2027-02-28\", \"beschreibung\": \"Velounterstand 10 Plätze mit Glasdach beim Bahnhof.\"}")
 if echo "$antw_neu" | grep -q -E "VERKAUFSCHANCE ANGELEGT: ID [0-9]+.*Stufe Neu, zuständig Reto Kälin, geschätzter Wert 18,500.00 CHF, Merkmale: Gemeinde"; then
-    echo "ok      Neukunde Hügelfingen angelegt (automatisch Reto Kälin zugeteilt)"
+    echo "ok      Neukunde Prüflingen angelegt (automatisch Reto Kälin zugeteilt)"
     ok=$((ok + 1))
 else
-    echo "FEHLER  Neukunde Hügelfingen anlegen"
+    echo "FEHLER  Neukunde Prüflingen anlegen"
     echo "        Antwort: $antw_neu"
     fehler=$((fehler + 1))
 fi
@@ -83,7 +83,7 @@ chance_id=$(echo "$antw_neu" | sed -n 's/.*VERKAUFSCHANCE ANGELEGT: ID \([0-9]*\
 
 pruefe "Zweite Chance gleicher Kontakt: Dubletten-Warnung" \
     "VERKAUFSCHANCE ANGELEGT: .*WARNUNG.*bereits offene Verkaufschance.*Möglicherweise doppelt" \
-    verkaufschance_anlegen "{\"titel\": \"$ref Hügelfingen Dublette\", \"firma\": \"Gemeinde Hügelfingen\", \"email\": \"info@huegelfingen.example\", \"geschaetzter_wert\": 18500}"
+    verkaufschance_anlegen "{\"titel\": \"$ref Prüflingen Dublette\", \"firma\": \"Gemeinde Prüflingen\", \"email\": \"info@prueflingen.example\", \"geschaetzter_wert\": 18500}"
 
 pruefe "Bestehender Kunde (Gemeinde Talbach): Kunden-Warnung" \
     "VERKAUFSCHANCE ANGELEGT: .*WARNUNG.*bereits als Kunde" \
@@ -102,7 +102,7 @@ pruefe "Leere Notiz" \
     "ABGELEHNT: Der Notiztext darf nicht leer sein" \
     notiz_an_chance "{\"chance_id\": ${chance_id:-1}, \"notiz\": \"   \"}"
 
-pruefe "Qualifizierungsnotiz an Hügelfingen anhängen" \
+pruefe "Qualifizierungsnotiz an Prüflingen anhängen" \
     "NOTIZ AN CHANCE ANGEHÄNGT: Chance ID ${chance_id:-0}.*Autor Manni \(KI-Assistent\)" \
     notiz_an_chance "{\"chance_id\": ${chance_id:-1}, \"notiz\": \"Qualifizierungsvorschlag:\n- Bedarf: VE-100 Velounterstand 10 Plätze (CHF 14'800)\n- Budget & Zeitpunkt: beim Erstkontakt klären\n- Öffentliches Beschaffungswesen (IVöB): unter CHF 150'000 freihändige Vergabe möglich.\"}"
 
@@ -115,9 +115,9 @@ pruefe "Ungültiges Fälligkeitsdatum" \
     "ABGELEHNT: Fälligkeitsdatum .*kein gültiges Datum" \
     aktivitaet_planen "{\"chance_id\": ${chance_id:-1}, \"zusammenfassung\": \"Anrufen\", \"faellig_am\": \"morgen\"}"
 
-pruefe "Aktivität für Reto Kälin an Hügelfingen planen" \
-    "AKTIVITÄT GEPLANT: ID [0-9]+, Anruf «Erstkontakt und Qualifizierung Lukas Frei» an Chance ID ${chance_id:-0}.*für Reto Kälin, fällig am 2026-12-01" \
-    aktivitaet_planen "{\"chance_id\": ${chance_id:-1}, \"zusammenfassung\": \"Erstkontakt und Qualifizierung Lukas Frei\", \"faellig_am\": \"2026-12-01\", \"art\": \"call\", \"notiz\": \"Bedarf, Fundament und Liefertermin Frühling 2027 klären.\"}"
+pruefe "Aktivität für Reto Kälin an Prüflingen planen" \
+    "AKTIVITÄT GEPLANT: ID [0-9]+, Anruf «Erstkontakt und Qualifizierung Pia Prüfer» an Chance ID ${chance_id:-0}.*für Reto Kälin, fällig am 2026-12-01" \
+    aktivitaet_planen "{\"chance_id\": ${chance_id:-1}, \"zusammenfassung\": \"Erstkontakt und Qualifizierung Pia Prüfer\", \"faellig_am\": \"2026-12-01\", \"art\": \"call\", \"notiz\": \"Bedarf, Fundament und Liefertermin Frühling 2027 klären.\"}"
 
 echo "== 5. Neukunde anlegen mit Freigabe per Knopf (kunde_anlegen) und Offerte (offerte_entwurf_anlegen)"
 pruefe "Offerte auf Chance in Stufe Neu wird abgelehnt" \
@@ -140,17 +140,17 @@ pruefe "kunde_anlegen: Ohne Ort wird abgelehnt" \
     annehmen
 
 pruefe "kunde_anlegen: Ohne Elicitation (z. B. im Cron-Job) geschlossen abgelehnt" \
-    "ABGELEHNT DURCH MENSCH \(Der Client kann keine Rückfrage stellen.*\): Neukunde «Gemeinde Hügelfingen» wurde nicht angelegt" \
+    "ABGELEHNT DURCH MENSCH \(Der Client kann keine Rückfrage stellen.*\): Neukunde «Gemeinde Prüflingen» wurde nicht angelegt" \
     kunde_anlegen "{\"chance_id\": ${chance_id:-1}}" \
     keine
 
 pruefe "kunde_anlegen: Mensch klickt Ablehnen am Knopf -> nichts angelegt" \
-    "ABGELEHNT DURCH MENSCH \(abgelehnt\): Neukunde «Gemeinde Hügelfingen» wurde nicht angelegt" \
+    "ABGELEHNT DURCH MENSCH \(abgelehnt\): Neukunde «Gemeinde Prüflingen» wurde nicht angelegt" \
     kunde_anlegen "{\"chance_id\": ${chance_id:-1}}" \
     ablehnen
 
 antw_kunde=$(aufruf kunde_anlegen "{\"chance_id\": ${chance_id:-1}}" annehmen)
-if echo "$antw_kunde" | grep -q -E "KUNDE ANGELEGT \(MIT FREIGABE\): ID [0-9]+, «Gemeinde Hügelfingen».*8999 Hügelfingen, Preisliste Standard, Kontaktperson Lukas Frei.*verknüpft mit Verkaufschance ID ${chance_id:-0}.*Stufe jetzt «Qualifiziert»"; then
+if echo "$antw_kunde" | grep -q -E "KUNDE ANGELEGT \(MIT FREIGABE\): ID [0-9]+, «Gemeinde Prüflingen» \(K1[0-9]{3}\), 8998 Prüflingen, Preisliste Standard, Kontaktperson Pia Prüfer.*verknüpft mit Verkaufschance ID ${chance_id:-0}.*Stufe jetzt «Qualifiziert»"; then
     echo "ok      kunde_anlegen: Mit Freigabe per Knopf angelegt, Kontaktperson erstellt und Chance auf Qualifiziert gesetzt"
     ok=$((ok + 1))
 else
@@ -161,11 +161,11 @@ fi
 neukunde_id=$(echo "$antw_kunde" | sed -n 's/.*KUNDE ANGELEGT (MIT FREIGABE): ID \([0-9]*\).*/\1/p')
 
 pruefe "Offerte mit falscher Kunde-ID zur Chance wird abgelehnt" \
-    "ABGELEHNT: Verkaufschance ID ${chance_id:-0} gehört zu Gemeinde Hügelfingen" \
+    "ABGELEHNT: Verkaufschance ID ${chance_id:-0} gehört zu Gemeinde Prüflingen" \
     offerte_entwurf_anlegen "{\"kunde_id\": 31, \"chance_id\": ${chance_id:-1}, \"kundenreferenz\": \"$ref\", \"positionen\": [{\"artikel\": \"VE-100\", \"menge\": 1}]}"
 
-pruefe "Offerte für neuen Kunden Hügelfingen erfolgreich mit qualifizierter Chance verknüpft" \
-    "ANGEBOT ALS ENTWURF ANGELEGT: S[0-9]+ für Gemeinde Hügelfingen, verknüpft mit Chance ID ${chance_id:-0}.*Verkäufer Reto Kälin" \
+pruefe "Offerte für neuen Kunden Prüflingen erfolgreich mit qualifizierter Chance verknüpft" \
+    "ANGEBOT ALS ENTWURF ANGELEGT: S[0-9]+ für Gemeinde Prüflingen, verknüpft mit Chance ID ${chance_id:-0}.*Verkäufer Reto Kälin" \
     offerte_entwurf_anlegen "{\"kunde_id\": ${neukunde_id:-8}, \"chance_id\": ${chance_id:-1}, \"kundenreferenz\": \"$ref\", \"positionen\": [{\"artikel\": \"VE-100\", \"menge\": 1}]}"
 
 echo "== 6. Kontrolle in Odoo (Autor «Manni (KI-Assistent)», Kunde, Aktivität, Verknüpfung) und Aufräumen"
@@ -189,6 +189,13 @@ if "Manni (KI-Assistent)" in autoren and any("Qualifizierungsvorschlag" in (n["b
     print("ok      Notiz an der Chance trägt den Autor «Manni (KI-Assistent)»")
 else:
     print(f"FEHLER  Autor oder Inhalt der Notiz stimmt nicht (Autoren: {autoren})")
+    fehler += 1
+
+# 1b. HTML der Notizen darf nicht maskiert sein (sonst zeigt Odoo rohe <p>-Zeichen)
+if notizen and not any("&lt;p&gt;" in (n["body"] or "") for n in notizen):
+    print("ok      Notizen erscheinen formatiert, ohne rohe HTML-Zeichen")
+else:
+    print("FEHLER  Notiz zeigt rohe HTML-Zeichen (&lt;p&gt;)")
     fehler += 1
 
 # 2. Prüfen, dass die geplante Aktivität existiert

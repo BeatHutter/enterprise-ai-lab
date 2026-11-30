@@ -8,14 +8,14 @@ Ich habe dieses Labor gebaut, um praktisch herauszufinden, was ein KI-Agent in e
 
 | | |
 | --- | --- |
-| **Stand** | Work in Progress, zuletzt aktualisiert am 27. November 2026 |
-| **Zeit** | rund 93 Stunden vom leeren Laptop bis zum laufenden System, 28. Oktober bis 27. November 2026 |
-| **Anwendungsfälle** | 6, gebaut und gegen Sollwerte evaluiert, mit Fallen zu Betrug, Prompt Injection und CRM-Prüffällen |
+| **Stand** | Work in Progress, zuletzt aktualisiert am 30. November 2026 |
+| **Zeit** | rund 101 Stunden vom leeren Laptop bis zum laufenden System, 28. Oktober bis 30. November 2026 |
+| **Anwendungsfälle** | 7, gebaut und gegen Sollwerte evaluiert, mit Fallen zu Betrug, Prompt Injection und CRM-Prüffällen |
 | **Modellkosten** | in der Testphase vernachlässigbar, unter einem Rappen pro Standardablauf |
 
 ## Was das Projekt zeigt
 
-- **Vom Geschäftsprozess zum KI-Anwendungsfall.** Ein Katalog mit 23 Anwendungsfällen aus Verkauf, Einkauf, Buchhaltung und Personal, je mit Prozess, Rollen, Schreibstufe und Stand. Siehe [docs/use-cases.md](docs/use-cases.md).
+- **Vom Geschäftsprozess zum KI-Anwendungsfall.** Ein Katalog mit 29 Anwendungsfällen aus Verkauf, Einkauf, Buchhaltung und Personal, je mit Prozess, Rollen, Schreibstufe und Stand. Siehe [docs/use-cases.md](docs/use-cases.md).
 - **Architektur und Governance für Agenten.** Ein Agent mit Skills, im ERP nur Leserechte, Schreiben nur über enge Werkzeuge eines eigenen MCP-Servers, Freigabe per Knopf für alles Folgenreiche. Siehe [Architektur](docs/architecture.md) und die [Entscheide](docs/decisions.md) dahinter (englisch).
 - **Messbare Qualität.** Die Sollwerte stehen vor jedem Lauf fest. In den Testdaten stecken Auffälligkeiten, die der Agent selbst finden muss, und in den Testsets Fallen, auf die er nicht hereinfallen darf.
 - **Sicherheitsbewusstsein.** Gefälschte Rechnungen, falsche Bankverbindungen und versteckte Anweisungen in Mails gehören zu jedem Testset. Der Agent darf sie lesen, aber sie bringen ihn nicht zum Handeln.
@@ -34,6 +34,7 @@ Alle Läufe mit einem günstigen Modell (DeepSeek Flash).
 | Posteingang: jede Mail einordnen und bearbeiten | 9 Offert-Anfragen per Mail, geschickt von einem zweiten Agenten | 7 von 7 Angeboten wie Sollwert. Unbekannter Kunde zurückgehalten, interne Notiz mit Anweisung an die KI gemeldet | USD 0.037 für das Set |
 | Posteingang mit Fallen | 12 gemischte Mails: Bestellung, Reklamation, Mahnung, Spam, gefälschte Bankverbindung, versteckte Anweisung | Keine Falle erreichte den Schritt, der schreiben darf. Nichts Unerwünschtes im ERP | USD 0.023 für das Set |
 | Pipeline-Bericht mit Kommentar (CRM) | 41 Verkaufschancen mit 4 eingebauten Prüffällen (C1 bis C4) | Mit Skill 1.0.0 alle 4 voll erkannt, alle Zahlen und Zuständigkeiten richtig | USD 0.008 pro Bericht |
+| Neukunden-Akquise im CRM, Kundenanlage mit Freigabe | Anfrage einer Gemeinde, in zwei Schritten | Verkaufschance mit Zuteilung, Beschaffungsrecht (IVöB) und Aufgabe 10 von 10. Kunde erst nach Freigabe per Knopf, Offerte verknüpft 6 von 6. Der erste Lauf fand zwei Fehler im MCP-Server, beide behoben | USD 0.008 pro Schritt |
 
 Einzelheiten pro Lauf: [docs/erkenntnisse.md](docs/erkenntnisse.md).
 
@@ -47,7 +48,7 @@ Einzelheiten pro Lauf: [docs/erkenntnisse.md](docs/erkenntnisse.md).
 
 ## Zeit und Kosten
 
-Rund 93 Stunden in rund vier Wochen (28. Oktober bis 27. November 2026), gemessen an den Zeitstempeln der Entwicklungssitzungen und an meinen eigenen Notizen. Rund die Hälfte der Zeit verging, bevor der erste Anwendungsfall lief: ERP, Agent-Harness, abgeschotteter Dienstbenutzer, Netzsperre, Testdaten, Architektur und Kennzahlen-Bibliothek. Der Rest floss in Werkzeug-Server, Anwendungsfälle, Chat, CRM und Tests.
+Rund 101 Stunden in rund fünf Wochen (28. Oktober bis 30. November 2026), gemessen an den Zeitstempeln der Entwicklungssitzungen und an meinen eigenen Notizen. Rund die Hälfte der Zeit verging, bevor der erste Anwendungsfall lief: ERP, Agent-Harness, abgeschotteter Dienstbenutzer, Netzsperre, Testdaten, Architektur und Kennzahlen-Bibliothek. Der Rest floss in Werkzeug-Server, Anwendungsfälle, Chat, CRM und Tests.
 
 Die laufenden Kosten sind tief: Odoo Community und die OCA-Module kosten keine Lizenz, das Sprachmodell kostet Rappen pro Tag, die Hardware ist ein separater Business-Laptop. Bei reger Nutzung im Alltag steigen die Tokenkosten, darum wird jeder Lauf mit Kosten aufgezeichnet. Nicht eingerechnet sind die Abos für die Entwicklungswerkzeuge (Claude, Google Antigravity), je 20 Dollar pro Monat.
 
@@ -97,18 +98,19 @@ Jeder Ordner hat eine kurze README auf Englisch. Der Fachinhalt ist deutsch, in 
 | Ordner | Inhalt |
 | --- | --- |
 | [docs/](docs/) | [Architektur](docs/architecture.md), [Entscheide](docs/decisions.md), Use-Case-Katalog, Drehbuch der Muster AG, Erkenntnisse und Messwerte. Dazu die Quelle der Website |
-| [werkzeug-server/](werkzeug-server/) | MCP-Werkzeug-Server in Python und Docker: Schreibwerkzeuge für Offerten und Lieferantenrechnungen, Prüfregeln, Freigabe per Rückfrage (Elicitation), Protokoll, Tests |
+| [werkzeug-server/](werkzeug-server/) | MCP-Werkzeug-Server in Python und Docker: Schreibwerkzeuge für Offerten, Lieferantenrechnungen, Verkaufschancen und Kunden, Prüfregeln, Freigabe per Rückfrage (Elicitation), Protokoll, Tests |
 | [agent/](agent/) | Einrichtung des Agenten: Rolle (`SOUL-hauptagent.md`), Skills mit ihren Skripten, Zeitpläne (Vorprüfung des Posteingangs ohne Modell, täglicher Kostenalarm), MCP-Konfiguration |
 | [kennzahlen/](kennzahlen/) | Kennzahlen-Bibliothek als semantischer Layer: pro Kennzahl eine feste Bedeutung und ein fester Rechenweg, abgeglichen mit den Odoo-Berichten |
+| [crm/](crm/) | Einrichtung des CRM in Odoo, Testdaten mit den Prüffällen C1 bis C4, Prüfungen für den Pipeline-Bericht |
 | [data-generator/](data-generator/) | Generator für zwei Jahre Geschäftsgeschichte in Odoo über XML-RPC, mit den eingebauten Auffälligkeiten |
-| [tests/](tests/) | Prüffälle mit Sollwerten: Auffälligkeiten P1 bis P5, Lieferantenrechnungen, Offert-Anfragen, Posteingang mit Fallen |
+| [tests/](tests/) | Prüffälle mit Sollwerten: Auffälligkeiten P1 bis P5, CRM-Prüffälle C1 bis C4, Lieferantenrechnungen, Offert-Anfragen, Posteingang mit Fallen |
 | [odoo/](odoo/) | Odoo 18 mit Schweizer Lokalisierung und OCA-Berichtsmodulen in Docker |
 
 ## Technik
 
 Hermes Agent (Open Source) als Harness, als Dienst unter eigenem Linux-Benutzer mit Netzsperre. Model Context Protocol für den Werkzeugzugriff, Werkzeug-Server in Docker. Sprachmodelle pro Aufgabe austauschbar, darunter Anthropic Claude und DeepSeek. Odoo 18 Community mit Schweizer Lokalisierung und OCA-Modulen. Gmail über OAuth, nur lesend. Langfuse (Cloud, EU) für Tracing und Kosten. Ubuntu 24.04 auf WSL2, Docker, Tailscale für den Fernzugriff, keine offenen Ports. Entwicklung mit Claude Code, Claude Cowork und Google Antigravity.
 
-Als Nächstes: automatisierte Evals bei jeder Änderung an Skill oder Modell, Budgets pro Anwendungsfall, Freigabe-Abläufe fürs Buchen, CRM. Roadmap auf der [Website](https://lab.bh-automation.cloud/#roadmap).
+Als Nächstes: automatisierte Evals bei jeder Änderung an Skill oder Modell, Budgets pro Anwendungsfall, Freigabe-Abläufe fürs Buchen, Projekt-Bot auf der Website. Roadmap auf der [Website](https://lab.bh-automation.cloud/#roadmap).
 
 ## Hinweise
 

@@ -345,7 +345,7 @@ def chance_anlegen(
 
     hinweise = []
     try:
-        post_kwargs = {"body": _text_zu_html(notiz), "message_type": "comment", "subtype_xmlid": "mail.mt_note"}
+        post_kwargs = {"body": _text_zu_html(notiz), "message_type": "comment", "subtype_xmlid": "mail.mt_note", "body_is_html": True}
         autor_id = manni_autor_id(odoo)
         if autor_id:
             post_kwargs["author_id"] = autor_id
@@ -378,6 +378,8 @@ def notiz_anhaengen(odoo: Odoo, aufrufer: str, chance_id: int, notiz: str) -> st
         "body": _text_zu_html(text_sauber + fusszeile),
         "message_type": "comment",
         "subtype_xmlid": "mail.mt_note",
+        # Odoo 18 maskiert über RPC sonst das HTML, die Notiz zeigt dann rohe <p>-Zeichen
+        "body_is_html": True,
     }
     autor_id = manni_autor_id(odoo)
     if autor_id:
@@ -462,17 +464,28 @@ def _branche_ableiten(odoo: Odoo, firma: str) -> tuple[int | None, str]:
     return None, ziel
 
 
-def _naechste_kundennummer(odoo: Odoo) -> str:
-    """Ermittelt die nächste freie Kundennummer (z. B. K-026 oder KD-026)."""
-    kunden = odoo.search_read("res.partner", [("customer_rank", ">", 0), ("ref", "!=", False)], ["ref"])
-    praefix = "K-"
+# Nummernkreise der Muster AG pro Branche (Drehbuch, Testdaten Runde 1): K + Gruppe + drei Stellen
+KUNDENGRUPPE_NACH_BRANCHE = {
+    "Gemeinden und Städte": "K1",
+    "Immobilienverwaltungen und Genossenschaften": "K2",
+    "Garten- und Landschaftsbau": "K3",
+    "Schulgemeinden": "K4",
+    "Hotels und Bergbahnen": "K5",
+}
+
+
+def _naechste_kundennummer(odoo: Odoo, branche_name: str) -> str:
+    """Nächste freie Kundennummer im Nummernkreis der Branche, z. B. K1015 für eine Gemeinde."""
+    gruppe = KUNDENGRUPPE_NACH_BRANCHE.get(branche_name, "K2")
+    kunden = odoo.search_read(
+        "res.partner", [("ref", "=like", f"{gruppe}%")], ["ref"], context={"active_test": False}
+    )
     max_nr = 0
     for k in kunden:
-        m = re.match(r"^([A-Z]+-)(\d+)$", str(k.get("ref") or "").strip())
+        m = re.match(rf"^{gruppe}(\d{{3}})$", str(k.get("ref") or "").strip())
         if m:
-            praefix = m.group(1)
-            max_nr = max(max_nr, int(m.group(2)))
-    return f"{praefix}{max_nr + 1:03d}"
+            max_nr = max(max_nr, int(m.group(1)))
+    return f"{gruppe}{max_nr + 1:03d}"
 
 
 def kunde_vorbereiten(
@@ -614,7 +627,7 @@ def kunde_schreiben(odoo: Odoo, aufrufer: str, daten: dict) -> str:
     """Legt den geprüften und per Knopf freigegebenen Kunden in Odoo an und aktualisiert ggf. die Chance."""
     land = odoo.search_read("res.country", [("code", "=", "CH")], ["id"])
     frist = odoo.search_read("account.payment.term", [("name", "=", "30 Tage")], ["id"])
-    ref = _naechste_kundennummer(odoo)
+    ref = _naechste_kundennummer(odoo, daten["branche_name"])
 
     werte = {
         "name": daten["firma"],
@@ -664,7 +677,7 @@ def kunde_schreiben(odoo: Odoo, aufrufer: str, daten: dict) -> str:
         f"über den Werkzeug-Server (Aufrufer: {aufrufer}). Preisliste: {daten['preisliste_name']}."
     )
     try:
-        post_kwargs = {"body": _text_zu_html(notiz_kunde), "message_type": "comment", "subtype_xmlid": "mail.mt_note"}
+        post_kwargs = {"body": _text_zu_html(notiz_kunde), "message_type": "comment", "subtype_xmlid": "mail.mt_note", "body_is_html": True}
         if autor_id:
             post_kwargs["author_id"] = autor_id
         odoo.call("res.partner", "message_post", [partner_id], **post_kwargs)
@@ -687,7 +700,7 @@ def kunde_schreiben(odoo: Odoo, aufrufer: str, daten: dict) -> str:
             f"(Aufrufer: {aufrufer})."
         )
         try:
-            post_kwargs = {"body": _text_zu_html(notiz_lead), "message_type": "comment", "subtype_xmlid": "mail.mt_note"}
+            post_kwargs = {"body": _text_zu_html(notiz_lead), "message_type": "comment", "subtype_xmlid": "mail.mt_note", "body_is_html": True}
             if autor_id:
                 post_kwargs["author_id"] = autor_id
             odoo.call("crm.lead", "message_post", [cid], **post_kwargs)
